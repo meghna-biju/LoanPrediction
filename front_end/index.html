@@ -1,0 +1,339 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <title>Loan Repayment Prediction</title>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <!-- Vue 3 CDN (replaces missing local vue.js) -->
+  <script src="https://cdn.jsdelivr.net/npm/vue@3.4.21/dist/vue.global.prod.js"></script>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%);
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 40px 20px;
+    }
+
+    .card {
+      background: rgba(255,255,255,0.05);
+      backdrop-filter: blur(12px);
+      border: 1px solid rgba(255,255,255,0.1);
+      border-radius: 20px;
+      padding: 40px;
+      width: 100%;
+      max-width: 520px;
+      color: #fff;
+    }
+
+    h1 {
+      text-align: center;
+      font-size: 1.6rem;
+      margin-bottom: 30px;
+      color: #e2e8f0;
+      letter-spacing: 0.5px;
+    }
+
+    .field {
+      margin-bottom: 18px;
+    }
+
+    label {
+      display: block;
+      font-size: 0.82rem;
+      color: #94a3b8;
+      margin-bottom: 6px;
+      text-transform: uppercase;
+      letter-spacing: 0.8px;
+    }
+
+    select, input[type="number"] {
+      width: 100%;
+      padding: 10px 14px;
+      border-radius: 10px;
+      border: 1px solid rgba(255,255,255,0.15);
+      background: rgba(255,255,255,0.08);
+      color: #e2e8f0;
+      font-size: 0.95rem;
+      outline: none;
+      transition: border-color 0.2s;
+    }
+
+    select:focus, input[type="number"]:focus {
+      border-color: #3b82f6;
+    }
+
+    select option {
+      background: #1e293b;
+      color: #e2e8f0;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+    }
+
+    button {
+      width: 100%;
+      padding: 14px;
+      margin-top: 24px;
+      border: none;
+      border-radius: 12px;
+      background: linear-gradient(135deg, #3b82f6, #6366f1);
+      color: white;
+      font-size: 1rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: opacity 0.2s, transform 0.1s;
+    }
+
+    button:hover { opacity: 0.9; }
+    button:active { transform: scale(0.98); }
+    button:disabled { opacity: 0.5; cursor: not-allowed; }
+
+    .result-box {
+      margin-top: 28px;
+      border-radius: 14px;
+      padding: 22px;
+      text-align: center;
+      transition: all 0.3s;
+    }
+
+    .result-accepted {
+      background: rgba(34, 197, 94, 0.15);
+      border: 1px solid rgba(34, 197, 94, 0.4);
+    }
+
+    .result-refused {
+      background: rgba(239, 68, 68, 0.15);
+      border: 1px solid rgba(239, 68, 68, 0.4);
+    }
+
+    .result-label {
+      font-size: 1.3rem;
+      font-weight: 700;
+      margin-bottom: 12px;
+    }
+
+    .result-accepted .result-label { color: #4ade80; }
+    .result-refused .result-label { color: #f87171; }
+
+    .progress-wrap {
+      position: relative;
+      height: 12px;
+      background: rgba(255,255,255,0.1);
+      border-radius: 6px;
+      overflow: hidden;
+      margin-top: 8px;
+    }
+
+    .progress-fill {
+      height: 100%;
+      border-radius: 6px;
+      transition: width 0.6s ease;
+    }
+
+    .result-accepted .progress-fill { background: linear-gradient(90deg, #22c55e, #4ade80); }
+    .result-refused .progress-fill { background: linear-gradient(90deg, #ef4444, #f87171); }
+
+    .progress-text {
+      font-size: 0.85rem;
+      color: #94a3b8;
+      margin-top: 6px;
+    }
+
+    .error-msg {
+      margin-top: 16px;
+      background: rgba(239,68,68,0.15);
+      border: 1px solid rgba(239,68,68,0.4);
+      border-radius: 10px;
+      padding: 12px 16px;
+      color: #f87171;
+      font-size: 0.9rem;
+      text-align: center;
+    }
+
+    .loading {
+      text-align: center;
+      color: #94a3b8;
+      margin-top: 20px;
+      font-size: 0.9rem;
+    }
+  </style>
+</head>
+<body>
+  <div id="app">
+    <div class="card">
+      <h1>🏦 Loan Repayment Prediction</h1>
+
+      <div class="grid-2">
+        <div class="field">
+          <label>Gender</label>
+          <select v-model="Gender">
+            <option value="Male">Male</option>
+            <option value="Female">Female</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>Married</label>
+          <select v-model="Married">
+            <option value="Yes">Yes</option>
+            <option value="No">No</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div class="field">
+          <label>Dependents</label>
+          <select v-model="Dependents">
+            <option value="0">0</option>
+            <option value="1">1</option>
+            <option value="2">2</option>
+            <option value="3+">3+</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>Education</label>
+          <select v-model="Education">
+            <option value="Graduate">Graduate</option>
+            <option value="Under Graduate">Under Graduate</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div class="field">
+          <label>Self Employed</label>
+          <select v-model="Self_employed">
+            <option value="Yes">Yes</option>
+            <option value="No">No</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>Credit History</label>
+          <select v-model="Credit_History">
+            <option value="0">0 – No history</option>
+            <option value="1">1 – Good history</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div class="field">
+          <label>Applicant Income ($)</label>
+          <input type="number" v-model="ApplicantIncome" placeholder="e.g. 5000" min="0" />
+        </div>
+        <div class="field">
+          <label>Coapplicant Income ($)</label>
+          <input type="number" v-model="CoapplicantIncome" placeholder="e.g. 2000" min="0" />
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div class="field">
+          <label>Loan Amount ($)</label>
+          <input type="number" v-model="LoanAmount" placeholder="e.g. 150" min="0" />
+        </div>
+        <div class="field">
+          <label>Loan Term (months)</label>
+          <input type="number" v-model="Loan_Amount_Term" placeholder="e.g. 360" min="0" />
+        </div>
+      </div>
+
+      <div class="field">
+        <label>Property Area</label>
+        <select v-model="Property_Area">
+          <option value="Rural">Rural</option>
+          <option value="Semiurban">Semiurban</option>
+          <option value="Urban">Urban</option>
+        </select>
+      </div>
+
+      <button @click="predict" :disabled="loading">
+        {{ loading ? 'Analysing...' : 'Predict Loan Outcome' }}
+      </button>
+
+      <div v-if="loading" class="loading">⏳ Contacting model...</div>
+
+      <div v-if="error" class="error-msg">{{ error }}</div>
+
+      <div v-if="value !== null && !loading && !error"
+           :class="['result-box', value >= 0.5 ? 'result-accepted' : 'result-refused']">
+        <div class="result-label">
+          {{ value >= 0.5 ? '✅ Loan Accepted' : '❌ Loan Refused' }}
+        </div>
+        <div class="progress-wrap">
+          <div class="progress-fill" :style="{ width: (value * 100) + '%' }"></div>
+        </div>
+        <div class="progress-text">Acceptance probability: {{ (value * 100).toFixed(1) }}%</div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const { createApp } = Vue;
+    createApp({
+      data() {
+        return {
+          Gender: 'Male',
+          Married: 'Yes',
+          Dependents: '0',
+          Education: 'Graduate',
+          Self_employed: 'No',
+          ApplicantIncome: null,
+          CoapplicantIncome: null,
+          LoanAmount: null,
+          Loan_Amount_Term: null,
+          Credit_History: '1',
+          Property_Area: 'Urban',
+          value: null,
+          loading: false,
+          error: null,
+        };
+      },
+      methods: {
+        async predict() {
+          this.error = null;
+          this.value = null;
+          this.loading = true;
+          try {
+            const response = await fetch('http://127.0.0.1:5500', {
+              method: 'POST',
+              headers: {
+                'Accept': 'application/json',
+                'Content-Type': 'application/json;charset=utf-8',
+              },
+              body: JSON.stringify({
+                Gender: this.Gender,
+                Married: this.Married,
+                Dependents: this.Dependents,
+                Education: this.Education,
+                Self_employed: this.Self_employed,
+                ApplicantIncome: this.ApplicantIncome,
+                CoapplicantIncome: this.CoapplicantIncome,
+                LoanAmount: this.LoanAmount,
+                Loan_Amount_Term: this.Loan_Amount_Term,
+                Credit_History: this.Credit_History,
+                Property_Area: this.Property_Area,
+              }),
+            });
+            if (!response.ok) throw new Error(`Server error: ${response.status}`);
+            const data = await response.json();
+            this.value = data.result;
+          } catch (err) {
+            this.error = `Connection failed: ${err.message}. Make sure the Flask backend is running on port 5500.`;
+          } finally {
+            this.loading = false;
+          }
+        },
+      },
+    }).mount('#app');
+  </script>
+</body>
+</html>
